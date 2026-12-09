@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import datetime
 import glob
+import logging
 import os
 import pathlib
 import re
@@ -16,6 +17,9 @@ from .base import now_iso
 # → repo-root, gitignored, never committed. Cookies are re-loaded from Firefox each run so
 # they stay fresh. ponytail: if X breaks twscrape, fetch() returns [] (graceful skip).
 
+log = logging.getLogger(__name__)
+
+MAX_QUEUE_WAIT_S = 60   # total per run that X queries may wait on a rate-limited queue
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ACCOUNTS_DB = str(ROOT / "accounts.db")
 _GH = re.compile(r"github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)")
@@ -94,6 +98,31 @@ async def _walk_thread(api, root, cfg, explode_min):
     return extra_sigs, thread_text
 
 
+def _bounded_wait(pool, budget_s: float, step_s: float = 5):
+    """Drop-in for pool.get_for_queue_or_wait: wait on a locked queue, <= budget_s in total."""
+    left, warned = budget_s, False
+
+    async def get_for_queue_or_wait(queue: str):
+        nonlocal left, warned
+        from twscrape.accounts_pool import NoAccountError
+
+        while True:
+            acc = await pool.get_for_queue(queue)
+            if acc:
+                return acc
+            if left <= 0 or not await pool.next_available_at(queue):   # None → no active account
+                if not warned:
+                    warned = True
+                    log.warning("x: no usable account for %s after %ss of waiting; "
+                                "skipping X queries: account locked or unavailable", queue, budget_s - left)
+                raise NoAccountError(f"No account available for queue {queue}")
+            nap = min(step_s, left)
+            await asyncio.sleep(nap)
+            left -= nap
+
+    return get_for_queue_or_wait
+
+
 async def _collect(cfg: dict) -> list[Signal]:
     from twscrape import API
 
@@ -102,7 +131,13 @@ async def _collect(cfg: dict) -> list[Signal]:
         raise RuntimeError("no x.com cookies — log into x.com in Firefox, or set X_AUTH_TOKEN + X_CT0")
     cookie_str = "; ".join(f"{k}={v}" for k, v in ck.items())
 
+    # twscrape's get_for_queue_or_wait (0.19.1) polls every 5s FOREVER while the account is
+    # locked, and a logged-out account re-locks for 15 min each time: on 2026-10-07 that stalled
+    # the daily for 6h. Bound the wait to MAX_QUEUE_WAIT_S per run; past it NoAccountError is
+    # raised, and the per-term / per-handle `except Exception` handlers below skip the query.
     api = API(ACCOUNTS_DB)
+    # shortcut: overrides a twscrape pool method, re-check it when twscrape is bumped past 0.19.1
+    api.pool.get_for_queue_or_wait = _bounded_wait(api.pool, MAX_QUEUE_WAIT_S)
     user = cfg.get("account", "cerebro_x")
     try:
         await api.pool.delete_accounts([user])    # refresh cookies each run
