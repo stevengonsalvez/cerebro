@@ -114,7 +114,7 @@ def _bounded_wait(pool, budget_s: float, step_s: float = 5):
                 if not warned:
                     warned = True
                     log.warning("x: no usable account for %s after %ss of waiting; "
-                                "skipping X queries while the account stays locked", queue, budget_s - left)
+                                "skipping X queries: account locked or unavailable", queue, budget_s - left)
                 raise NoAccountError(f"No account available for queue {queue}")
             nap = min(step_s, left)
             await asyncio.sleep(nap)
