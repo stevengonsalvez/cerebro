@@ -114,7 +114,7 @@ def _bounded_wait(pool, budget_s: float, step_s: float = 5):
                 if not warned:
                     warned = True
                     log.warning("x: no usable account for %s after %ss of waiting; "
-                                "skipping the remaining X queries", queue, budget_s - left)
+                                "skipping X queries while the account stays locked", queue, budget_s - left)
                 raise NoAccountError(f"No account available for queue {queue}")
             nap = min(step_s, left)
             await asyncio.sleep(nap)
@@ -136,6 +136,7 @@ async def _collect(cfg: dict) -> list[Signal]:
     # the daily for 6h. Bound the wait to MAX_QUEUE_WAIT_S per run; past it NoAccountError is
     # raised, and the per-term / per-handle `except Exception` handlers below skip the query.
     api = API(ACCOUNTS_DB)
+    # shortcut: overrides a twscrape pool method, re-check it when twscrape is bumped past 0.19.1
     api.pool.get_for_queue_or_wait = _bounded_wait(api.pool, MAX_QUEUE_WAIT_S)
     user = cfg.get("account", "cerebro_x")
     try:
