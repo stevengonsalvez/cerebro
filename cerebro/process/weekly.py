@@ -14,7 +14,7 @@ WeekKey = tuple[int, int]  # (ISO year, ISO week) — ISO year, NOT calendar yea
 
 #: Section order for `by_category`. Declared, never dict-insertion order, so the
 #: rendered artifact does not depend on which category happened to score highest.
-CATEGORY_ORDER = ("coding-agents-llm", "vibe-coding", "agentic-saas", "cli-tui")
+CATEGORY_ORDER = ("coding-agents-llm", "vibe-coding", "agentic-saas", "cli-tui", "security-cyber")
 
 TOP_N = 12
 PER_SOURCE_CAP = 3

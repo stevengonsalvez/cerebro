@@ -12,6 +12,8 @@ from ..sources.base import http_get
 
 def enrich(signals: list[Signal]) -> list[Signal]:
     for s in signals:
+        if s.meta.get("skip_extract"):
+            continue   # respect publisher crawl-delay / bot / training-signal restrictions
         if len(s.clean_text) > 200:
             continue
         if "x.com/" in s.url or "twitter.com/" in s.url:

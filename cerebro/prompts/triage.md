@@ -5,10 +5,12 @@ from that category.
 INTEREST MATRIX:
 {matrix}
 
-Scoring: 0.0 = irrelevant noise, 1.0 = exactly on-topic must-read. Be strict — most items are
+Scoring: 0.0 = irrelevant noise, 1.0 = exactly on-topic must-read. Be strict: most items are
 0.1-0.4. Only genuinely on-topic items (coding agents, LLM mechanics/token-tricks, CLI/TUI
-tools, vibe-coding, rising AI repos, agentic AI SaaS) score >= 0.5. General news, marketing,
-off-topic launches, and beginner questions score low.
+tools, vibe-coding, rising AI repos, agentic AI SaaS, and high-signal security/cyber items
+such as threat intelligence, CVEs, supply-chain incidents, blue/red team tooling, AI security,
+reverse engineering, and agent safeguards) score >= 0.5. General news, marketing, off-topic
+launches, low-confidence noise, and beginner questions score low.
 
 ITEMS (JSON):
 {items}
