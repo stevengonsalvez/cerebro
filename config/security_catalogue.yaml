@@ -1,0 +1,616 @@
+# Curated Security & Cyber catalogue for CEREBRO (stevengonsalvez.com/cerebro).
+# Sourced from owner note: 005xz - AI project - code squad claude and codex.md
+#   - ## Security (lines 535-614, excluding "Already catalogued" line 612)
+#   - #### Security intelligence & training sources (lines 903-905)
+#   - Cross-references: Promptfoo (line 494), Sandbox SDK (line 618), Sniffnet (line 659)
+# Work-specific notes and identifiers are excluded from this public catalogue.
+# Test only systems you own or have explicit authorisation to assess.
+
+source_note: "005xz - AI project - code squad claude and codex.md"
+probed_on: "2026-12-22"
+
+groups:
+  - key: threat-intelligence
+    label: Threat intelligence
+    summary: Live incident tracking, advisories, IOCs, and threat research.
+  - key: blue-team
+    label: Blue team
+    summary: Defensive deception, detection engineering, agent resilience, and training.
+  - key: red-team
+    label: Red team
+    summary: Authorised reconnaissance, OSINT toolkits, frameworks, and abuse-pattern references.
+  - key: ai-security
+    label: AI security
+    summary: AI pentesting, autonomous security agents, skill scanners, and AI red-teaming guides.
+  - key: reverse-engineering
+    label: Reverse engineering
+    summary: Evidence-led analysis, decompilers, directories, and clean-room reconstruction tools.
+  - key: safeguards
+    label: Safeguards
+    summary: Workload identity, secrets scanning, security-audit skills, and runtime guardrails.
+
+live_sources:
+  - name: pwn.watch (patch, breach, supply-chain)
+    status: enabled
+    endpoint: https://pwn.watch/feed.json
+    notes: "JSON Feed 1.1 and RSS 2.0 return HTTP 200. robots.txt allows /. llms.txt notes plain static files, no auth, no rate limits."
+  - name: Ransomware.live (RSS)
+    status: enabled
+    endpoint: https://www.ransomware.live/rss.xml
+    notes: "RSS 2.0 returns HTTP 200 (9 items). robots.txt sets Crawl-delay: 5 and Content-Signal: ai-train=no. v2 API endpoints (/v2/recentvictims, /v2/stats) returned HTTP 404 on 2026-12-22; API Pro requires a free key. Claims are unverified leak-site posts."
+  - name: SANS Internet Storm Center (RSS)
+    status: enabled
+    endpoint: https://isc.sans.edu/rssfeed.xml
+    notes: "RSS 2.0 returns HTTP 200 (10 items). /api/infocon returns XML status. /api/infocon?json returned HTML fallback."
+  - name: BleepingComputer Cybersecurity (RSS)
+    status: enabled
+    endpoint: https://www.bleepingcomputer.com/feed/
+    notes: "Official RSS returns HTTP 200 (15 items). robots.txt sets Crawl-delay: 1 and disallows ClaudeBot; RSS only with skip_extract, no article scraping."
+  - name: Huntress Rapid Response Rewind 2026
+    status: enabled
+    endpoint: https://www.huntress.com/blog/2026-rapid-response-rewind
+    notes: "HTTP 200. Added as a one-off pinned item in seed_urls."
+  - name: ThreatFox (abuse.ch)
+    status: disabled
+    endpoint: https://threatfox-api.abuse.ch/api/v1/
+    notes: "Legacy export returns HTTP 410 Gone (Auth-Key required since 2026-10-21). API returns HTTP 401 without Auth-Key. Adapter implemented; skips cleanly until THREATFOX_AUTH_KEY is set."
+  - name: Track the Hacks
+    status: skipped
+    endpoint: https://trackthehacks.com/
+    notes: "Homepage returns HTTP 200 HTML; robots.txt, sitemap.xml, /feed/, and /rss.xml all return HTTP 404. No feed or collection terms verified; do not scrape."
+  - name: Cloudflare Radar (application-layer security)
+    status: skipped
+    endpoint: https://radar.cloudflare.com/security/application-layer
+    notes: "Page returns HTTP 403; API returns HTTP 400 without Cloudflare Radar API token and query params."
+  - name: Shadowserver Dashboard
+    status: skipped
+    endpoint: https://dashboard.shadowserver.org/
+    notes: "Dashboard returns HTTP 200 HTML with no public RSS/JSON feed link discovered."
+  - name: KC7 Cyber
+    status: skipped
+    endpoint: https://kc7cyber.com/
+    notes: "Interactive training platform (HTTP 200), not a continuous news feed. Catalogued under Blue team."
+
+items:
+  # Threat intelligence (12)
+  - title: pwn.watch
+    group: threat-intelligence
+    status: linked
+    url: https://pwn.watch/
+    description: Tracks reported security incidents, breaches, supply-chain events, and vulnerabilities with severity, patch status, and source links.
+    caveats: Topic pages offer JSON Feed and RSS. Check publication dates and primary reports; not a complete live view of global attacks.
+    license: Terms not specified in note
+    source_ref: "005xz:538"
+  - title: Ransomware.live
+    group: threat-intelligence
+    status: linked
+    url: https://www.ransomware.live/
+    secondary_urls:
+      - label: API
+        url: https://www.ransomware.live/api
+    description: Tracks ransomware groups' public leak-site victim claims and supporting intelligence.
+    caveats: Claims and disclosure dates are not independently verified incidents or attack start times. Public v2 API is personal-use and rate-limited (returned HTTP 404 on probed routes 2026-12-22); API Pro requires a free key. robots.txt sets Crawl-delay 5 and ai-train=no.
+    license: Personal use / check business terms
+    source_ref: "005xz:539"
+  - title: Track the Hacks
+    group: threat-intelligence
+    status: linked
+    url: https://trackthehacks.com/
+    description: Sourced record of reported cyberattacks, breaches, and outages, including UK and international incidents.
+    caveats: Includes outages that are not necessarily attacks. HTML-only with no RSS/JSON feed discovered; check attribution and collection permissions before ingestion.
+    license: Terms not verified
+    source_ref: "005xz:540"
+  - title: "Cloudflare Radar: application-layer security"
+    group: threat-intelligence
+    status: linked
+    url: https://radar.cloudflare.com/security/application-layer
+    description: Trends in HTTP attack traffic mitigated by Cloudflare, including application-layer DDoS.
+    caveats: Network-specific aggregate telemetry, not a complete global view. Page returned HTTP 403 to bot UA; API requires token and terms review.
+    license: Cloudflare terms / API token required
+    source_ref: "005xz:541"
+  - title: Shadowserver Dashboard
+    group: threat-intelligence
+    status: linked
+    url: https://dashboard.shadowserver.org/
+    description: Aggregate attack observations, exposed services, and network security statistics from Shadowserver datasets.
+    caveats: Honeypot and scan observations reflect sensor coverage and do not establish successful compromise. Check data terms before reuse.
+    license: Check Shadowserver data terms
+    source_ref: "005xz:542"
+  - title: SANS Internet Storm Center dashboard
+    group: threat-intelligence
+    status: linked
+    url: https://isc.sans.edu/dashboard.html
+    description: Reported network activity, port trends, and security analysis from contributing sensors.
+    caveats: Counts describe observed reports, not all attacks. RSS feed (rssfeed.xml) is live; check ISC API terms before reuse.
+    license: Check ISC API and data terms
+    source_ref: "005xz:543"
+  - title: ThreatFox
+    group: threat-intelligence
+    status: linked
+    url: https://threatfox.abuse.ch/
+    description: Malware-associated indicators of compromise (IOCs) and threat feeds operated by abuse.ch.
+    caveats: An indicator is not proof of compromise; assess age, confidence, and licensing. Free Auth-Key required for exports and API since 2026-10-21 (legacy export HTTP 410, API HTTP 401 without key).
+    license: abuse.ch Auth-Key required
+    source_ref: "005xz:544"
+  - title: Check Point live cyber threat map
+    group: threat-intelligence
+    status: linked
+    url: https://threatmap.checkpoint.com/
+    description: Vendor visualisation of observed malware, phishing, and exploit activity.
+    caveats: Situational display only; methodology, telemetry coverage, and event timing require verification before operational use.
+    license: Vendor website / terms apply
+    source_ref: "005xz:545"
+  - title: "Huntress: Rapid Response Rewind 2026"
+    group: threat-intelligence
+    status: linked
+    url: https://www.huntress.com/blog/2026-rapid-response-rewind
+    description: One-off vendor incident-response retrospective covering observed 2026 incidents and lessons.
+    caveats: Pinned as a dated seed_urls article; distinguish vendor claims from independently verified facts.
+    license: Vendor blog post
+    source_ref: "005xz:903"
+  - title: "BleepingComputer: Cybersecurity"
+    group: threat-intelligence
+    status: linked
+    url: https://www.bleepingcomputer.com/tag/cybersecurity/
+    secondary_urls:
+      - label: RSS
+        url: https://www.bleepingcomputer.com/feed/
+    description: Ongoing cybersecurity news topic page and official RSS feed.
+    caveats: Earlier direct fetch returned HTTP 403; robots.txt sets Crawl-delay 1 and blocks ClaudeBot. Official RSS feed only, no article scraping.
+    license: Publisher terms apply
+    source_ref: "005xz:904"
+  - title: "Beyond ARTEX: AI pentesting tools"
+    group: threat-intelligence
+    status: linked
+    url: https://blog.gitguardian.com/ai-pentesting-tools-beyond-artex/
+    description: GitGuardian research surveying agentic security frameworks, secret-handling risks, and exposed operator interfaces.
+    caveats: Exposure figures reflect historical scan timing, not current state. Capabilities and claims are not independently verified.
+    license: Vendor research blog
+    source_ref: "005xz:611"
+  - title: Agentic offensive framework watchlist
+    group: threat-intelligence
+    status: unlinked
+    url: null
+    description: "Name-only defensive watchlist recorded from the GitGuardian research article: ScopeWeaver (ARTEX derivative), HexStrike (security-tool integration), RedAmon (agentic testing), Cairn (agent coordination), and CyberStrike (agent harness)."
+    caveats: Unlinked / name-only entry. Not installed or independently tested; verify attribution and isolate any research.
+    license: Unverified (name-only)
+    source_ref: "005xz:610"
+
+  # Blue team (5)
+  - title: Tracebit
+    group: blue-team
+    status: linked
+    url: https://tracebit.com/
+    description: Commercial defensive deception platform using canaries and decoy resources to detect attacker activity.
+    caveats: Evaluate canary placement, alert fidelity, permissions, and cost; vendor claims not independently tested.
+    license: Commercial
+    source_ref: "005xz:587"
+  - title: "Acalvio: deception case studies"
+    group: blue-team
+    status: linked
+    url: https://www.acalvio.com/resources/case-studies/
+    description: Vendor customer stories on defensive deception deployments across industries.
+    caveats: Vendor-reported outcomes may not generalise; validate architecture and detection claims independently.
+    license: Vendor case studies
+    source_ref: "005xz:588"
+  - title: ARTEX Detection Engineering
+    group: blue-team
+    status: linked
+    url: https://github.com/ShanHolo/artex-detection-engineering
+    description: Defensive research on detecting a simulated ARTEX intrusion across web, cloud identity, AD, endpoints, Kubernetes, and network telemetry (KQL, ES|QL, Sigma, YARA).
+    caveats: Author-reported synthetic validation; test against benign local telemetry before alerting. Not installed or tested.
+    license: Repo licence undeclared; derived summaries CC BY-NC 4.0
+    source_ref: "005xz:589"
+  - title: ArtexPot
+    group: blue-team
+    status: linked
+    url: https://github.com/NebuSec/ArtexPot
+    description: Research suite of deliberately hostile simulated targets for testing whether autonomous agents handle untrusted content safely.
+    caveats: Contains active adversarial code. Use only in isolated, explicitly authorised research environments; do not expose to third parties. Not installed or run.
+    license: PolyForm Noncommercial 1.0.0 (no commercial use)
+    source_ref: "005xz:590"
+  - title: KC7 Cyber
+    group: blue-team
+    status: linked
+    url: https://kc7cyber.com/
+    description: Interactive cyber-investigation training with fictional cases and realistic logs.
+    caveats: Training reference, not a continuous news feed. Check account requirements and content rights before automated use.
+    license: Check platform terms
+    source_ref: "005xz:905"
+
+  # Red team (10)
+  - title: Awesome OSINT List
+    group: red-team
+    status: linked
+    url: https://github.com/Astrosp/Awesome-OSINT-List
+    description: Curated OSINT directory covering breaches/leaks, reverse search, recon, search engines, trust-safety, AI tools, bug bounty, and threat intelligence.
+    caveats: Use as a toolbox index for permitted investigations; do not auto-run unknown tools.
+    license: Check linked projects individually
+    source_ref: "005xz:566"
+  - title: hackingtool
+    group: red-team
+    status: linked
+    url: https://github.com/Z4nzu/hackingtool
+    description: All-in-one ethical hacking toolkit indexing 185+ tools across OSINT, web, wireless, AD, cloud, mobile, forensics, payloads, and exploit frameworks.
+    caveats: Use strictly on owned or explicitly authorised targets. Not installed or tested.
+    license: Check repository licence
+    source_ref: "005xz:567"
+  - title: Argus (jasonxtn)
+    group: red-team
+    status: linked
+    url: https://github.com/jasonxtn/Argus
+    description: Python-powered information gathering and reconnaissance toolkit with a TUI for assessing networks, web apps, and security environments.
+    caveats: Intended for ethical and educational use with explicit target permission only.
+    license: Check repository licence
+    source_ref: "005xz:568"
+  - title: ARGUS (NickQuelloVero)
+    group: red-team
+    status: linked
+    url: https://github.com/NickQuelloVero/ARGUS
+    description: Terminal-based OSINT and security toolkit bundling 82 tools across recon, exploitation testing, stress testing, phishing simulation, and natural-language tool search.
+    caveats: Includes high-risk stealth and amplification modes; strictly authorised isolated testing only. Do not run against unauthorised systems.
+    license: Check repository licence
+    source_ref: "005xz:569"
+  - title: WebCopilot
+    group: red-team
+    status: linked
+    url: https://github.com/h4r5h1t/webcopilot
+    description: Automated bug bounty and recon script chaining subdomain enumeration, host filtering, endpoint crawling, gf patterns, and vulnerability scanners.
+    caveats: Attack-surface mapping for explicitly authorised scopes only.
+    license: Check repository licence
+    source_ref: "005xz:570"
+  - title: longfellow-zk
+    group: red-team
+    status: linked
+    url: https://github.com/google/longfellow-zk
+    description: Google C++ library for zero-knowledge proofs over ISO MDOC, JWT, and W3C Verifiable Credentials.
+    caveats: Cryptographic research/library reference; review implementation and security proofs before production use.
+    license: Check repository licence
+    source_ref: "005xz:571"
+  - title: gmail-account-creator
+    group: red-team
+    status: abuse-pattern-ref
+    url: https://github.com/ShadowHackrs/gmail-account-creator
+    description: Automated Gmail account creation repo featuring anti-detection, phone-verification bypass language, proxies, and 5sim integration.
+    caveats: "ABUSE-PATTERN REFERENCE ONLY. DO NOT RUN or use for account creation. Retained solely for bot and identity-fraud threat modelling."
+    license: Archived / abuse-pattern reference only
+    source_ref: "005xz:572"
+  - title: MITRE ATT&CK
+    group: red-team
+    status: linked
+    url: https://attack.mitre.org
+    description: Knowledge base of real-world adversary tactics, techniques, and procedures for threat modelling, detection coverage, and authorised red/purple-team exercises.
+    caveats: Mapping coverage does not itself prove effective detection. Consult current MITRE terms before reuse.
+    license: MITRE terms apply
+    source_ref: "005xz:575"
+  - title: Operation Phantom32
+    group: red-team
+    status: linked
+    url: https://github.com/MehaanM/Operation-Phantom32
+    description: ESP32 wireless-security firmware combining monitoring and active testing functions.
+    caveats: Radio transmissions can disrupt nearby systems; use only with explicit authorisation and applicable legal approval. Not installed or tested.
+    license: MIT
+    source_ref: "005xz:581"
+  - title: Claude BugHunter
+    group: red-team
+    status: linked
+    url: https://github.com/elementalsouls/Claude-BugHunter
+    description: Claude Code skill bundle for security testing, vulnerability triage, and evidence-led reporting across web and infrastructure patterns.
+    caveats: Authorised in-scope targets only; review skill instructions, external integrations, and credential handling before use. Not installed or tested.
+    license: MIT
+    source_ref: "005xz:598"
+
+  # AI security (11)
+  - title: "AI Red Teaming: The Complete Guide"
+    group: ai-security
+    status: linked
+    url: https://github.com/requie/AI-Red-Teaming-Guide#what-is-ai-red-teaming
+    description: Reference guide covering AI-system risk frameworks, agent and tool security, governance, incident response, and defensive architecture.
+    caveats: Cross-check claims against primary standards; guide promotes commercial products. Reference only; not tested.
+    license: README shows MIT badge, no root licence file detected
+    source_ref: "005xz:576"
+  - title: OpenHack
+    group: ai-security
+    status: linked
+    url: https://github.com/openhackai/OpenHack
+    description: AI-assisted security scanner for source-code review and authorised web-application testing, with local dashboard and findings.
+    caveats: Review source exposure to model providers, target scope, and sandbox isolation before use. Independent validation required.
+    license: AGPL-3.0
+    source_ref: "005xz:577"
+  - title: Decepticon
+    group: ai-security
+    status: linked
+    url: https://github.com/BitterSecurity/Decepticon
+    description: Autonomous red-team agent (former PurpleAILAB repo redirects here; porting to Rust).
+    caveats: Earlier classification as a deception framework was incorrect. Use only in explicitly authorised, isolated environments. Not installed or tested.
+    license: Apache-2.0
+    source_ref: "005xz:578"
+  - title: ARTEX Ultra
+    group: ai-security
+    status: linked
+    url: https://github.com/markmini1234/ARTEX-Ultra
+    description: ARTEX-derived security research platform adding policy gates and audit features.
+    caveats: Validate claimed safeguards independently. Project requests isolated, authorised defensive use. Not installed or tested.
+    license: AGPL-3.0
+    source_ref: "005xz:579"
+  - title: Plumb
+    group: ai-security
+    status: linked
+    url: https://github.com/Exploit-Garbage/Plumb
+    description: Multi-agent vulnerability research framework for closed-source software.
+    caveats: Author-reported disclosures are not independently verified. Restrict evaluation to authorised isolated labs. Not installed or tested.
+    license: Apache-2.0
+    source_ref: "005xz:580"
+  - title: Strix
+    group: ai-security
+    status: linked
+    url: https://github.com/usestrix/strix
+    secondary_urls:
+      - label: Hosted
+        url: https://strix.ai
+    description: Open-source multi-agent AI penetration-testing tool running apps dynamically, validating findings with PoCs, and supporting CLI/CI scans.
+    caveats: Use only on owned or explicitly authorised targets with defined scope.
+    license: Apache-2.0
+    source_ref: "005xz:582"
+  - title: ARTEX
+    group: ai-security
+    status: linked
+    url: https://github.com/BaaRai/ARTEX
+    description: Self-hosted, model-agnostic autonomous penetration-testing platform with planner delegation, scope rules, approval gates, and evidence tracking.
+    caveats: Validate scope/approval controls independently; isolate execution and protect captured traffic and credentials. Community continuation of Autumn-27/ARTEX.
+    license: AGPL-3.0
+    source_ref: "005xz:583"
+  - title: PentAGI
+    group: ai-security
+    status: linked
+    url: https://github.com/vxcontrol/pentagi
+    description: Autonomous AI-powered penetration-testing system running 20+ security tools in sandboxed Docker with knowledge graph, multi-LLM support, web UI, and APIs.
+    caveats: Use only on explicitly authorised, isolated targets. Review model-provider data handling.
+    license: Check repository licence
+    source_ref: "005xz:584"
+  - title: Shannon
+    group: ai-security
+    status: linked
+    url: https://github.com/KeygraphHQ/shannon
+    secondary_urls:
+      - label: Keygraph
+        url: https://keygraph.io
+    description: Autonomous white-box AI pentester for web apps and APIs that analyses source code and validates findings with PoCs.
+    caveats: XBOW benchmark score is vendor/author-reported. Lite is AGPL-3.0; Pro is commercial. Authorised targets only.
+    license: AGPL-3.0 (Lite) / Commercial (Pro)
+    source_ref: "005xz:585"
+  - title: SkillSpector
+    group: ai-security
+    status: linked
+    url: https://github.com/NVIDIA/SkillSpector
+    description: NVIDIA security scanner for AI agent skills checking 68 vulnerability patterns across 17 categories with static and optional LLM analysis, OSV lookups, and SARIF output.
+    caveats: Review optional LLM-analysis data exposure and baselines before gating CI.
+    license: Check repository licence
+    source_ref: "005xz:600"
+  - title: ST3GG
+    group: ai-security
+    status: linked
+    url: https://github.com/elder-plinius/ST3GG
+    description: Research and security-adjacent repository flagged from a token-efficiency batch.
+    caveats: Inspect repository contents and permissions before use.
+    license: Check repository licence
+    source_ref: "005xz:613"
+
+  # Reverse engineering (14)
+  - title: Chrome DevTools network reference
+    group: reverse-engineering
+    status: linked
+    url: https://developer.chrome.com/docs/devtools/network/
+    description: Official browser network-inspection documentation.
+    caveats: Use on authorised sessions; avoid retaining cookies, credentials, or sensitive payloads.
+    license: Documentation
+    source_ref: "005xz:551"
+  - title: How to Steal (Reverse) Anything
+    group: reverse-engineering
+    status: linked
+    url: https://x.com/ArchiveExplorer/status/2116917748076834852
+    description: Article on evidence-led independent reconstruction of apps, websites, games, devices, video, and business ideas.
+    caveats: Distinguish observations from inferences; respect permissions, copyrights, terms, and privacy. Claims not independently reproduced.
+    license: Social post / article
+    source_ref: "005xz:552"
+  - title: awesome-reverse-engineered
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/alexgaoth/awesome-reverse-engineered
+    description: Directory of projects that independently reimplement existing software, protocols, and formats.
+    caveats: Linked projects carry separate licences; verify each before reuse.
+    license: MIT (directory)
+    source_ref: "005xz:553"
+  - title: awesome-reverse-engineering
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/morluto/awesome-reverse-engineering
+    description: Curated reverse-engineering tools and educational resources (distinct from Awesome REA and awesome-reverse-engineered).
+    caveats: Linked resources carry separate licences and terms.
+    license: CC0 (directory)
+    source_ref: "005xz:554"
+  - title: replica-skill
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/Jakeschincariol/replica-skill
+    description: Agent skills for studying application behaviour, independent implementation, and testing.
+    caveats: Review instructions and permissions; preserve original assets and respect applicable rights.
+    license: MIT
+    source_ref: "005xz:555"
+  - title: leanrea
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/aicodeking/leanrea
+    description: Lightweight reverse-engineering agent skill using external command-line analysis tools.
+    caveats: Performance comparisons with REA are author-reported; review install and execution permissions.
+    license: MIT
+    source_ref: "005xz:556"
+  - title: reverify
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/2akouwu/reverify
+    description: Evidence-based checking workflow intended to test agent claims against deterministic tools.
+    caveats: Validate actual coverage and integrations before reliance.
+    license: MIT
+    source_ref: "005xz:557"
+  - title: ILSpy
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/icsharpcode/ILSpy
+    description: .NET assembly inspection and decompilation tool.
+    caveats: Use only on owned or explicitly authorised assemblies.
+    license: MIT
+    source_ref: "005xz:558"
+  - title: jadx
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/skylot/jadx
+    description: Android DEX-to-Java decompiler.
+    caveats: Reconstructed source may be incomplete or inaccurate; authorised targets only.
+    license: Apache-2.0
+    source_ref: "005xz:559"
+  - title: ASC
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/MG1937/ASC
+    description: Agent-oriented Android decompiler.
+    caveats: Speed and compatibility claims are unverified.
+    license: Apache-2.0
+    source_ref: "005xz:560"
+  - title: re-skill
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/vgrichina/re-skill
+    description: Agent skill for studying retro games and creating independent ports.
+    caveats: Check original game, asset, and platform rights before use or distribution.
+    license: MIT
+    source_ref: "005xz:561"
+  - title: Craft Anything
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/storytold/craft-anything
+    description: Rust desktop, CLI, and MCP toolkit for inspecting websites, apps, and games with clean-room and deep analysis modes.
+    caveats: Early alpha; clean-room mode is not an OS sandbox. Use only on authorised targets and review copyright, trademarks, and credentials.
+    license: MIT OR Apache-2.0
+    source_ref: "005xz:562"
+  - title: Awesome REA
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/reacher-z/Awesome-REA
+    description: Searchable collection of reverse-engineering tools, case studies, papers, and agent/MCP resources with structured exports.
+    caveats: Distinguish reviewed entries from unreviewed repository index; verify individual project licences and authorisation.
+    license: MIT (collection)
+    source_ref: "005xz:563"
+  - title: "REA: Reverse Engineer Anything"
+    group: reverse-engineering
+    status: linked
+    url: https://github.com/morluto/rea
+    description: Agent-native investigation toolkit (CLI, MCP, routing skill, evidence records, source-map reconstruction, Hopper/Ghidra static analysis).
+    caveats: Requires Node 22.19+; run dry-run setup before installing integrations. Analyse only owned or explicitly authorised software.
+    license: MIT
+    source_ref: "005xz:564"
+
+  # Safeguards (10)
+  - title: Workload Authorization Grant (WAG)
+    group: safeguards
+    status: linked
+    url: https://claude.com/resources/articles/workload-authorization-grant
+    description: Proposed IETF OAuth-based mechanism for agent-specific workload identity and scoped service access using short-lived credentials exchanged for scoped tokens.
+    caveats: Beta support described in article; verify provider support, delegation semantics, token lifetimes, and revocation before adopting for fleet identity. Not configured or tested.
+    license: Article / draft proposal
+    source_ref: "005xz:594"
+  - title: Ghost Security Skills
+    group: safeguards
+    status: linked
+    url: https://github.com/ghostsecurity/skills
+    description: AI-native app security skills for Claude Code covering repo context, dependency scanning, secrets scanning, and code security analysis.
+    caveats: Review plugin permissions and external integrations before installation.
+    license: Check repository licence
+    source_ref: "005xz:595"
+  - title: Cloudflare security-audit
+    group: safeguards
+    status: linked
+    url: https://github.com/cloudflare/security-audit-skill
+    description: Coding-agent security audit skill orchestrating recon, coverage-led hunting, candidate disproof, evidence verification, and target-neutral reporting.
+    caveats: Keeps confirmed, needs_validation, and rejected distinct. Owned or authorised codebases only; retain human review before remediation or disclosure.
+    license: Check repository licence
+    source_ref: "005xz:599"
+  - title: CrabTrap
+    group: safeguards
+    status: linked
+    url: https://github.com/brexhq/CrabTrap
+    description: Brex Rust security scanner for detecting leaked secrets and credential material in code, logs, and package registries.
+    caveats: Evaluate as a pre-commit or CI guardrail alongside existing secret scanners.
+    license: Check repository licence
+    source_ref: "005xz:601"
+  - title: Kontext CLI
+    group: safeguards
+    status: linked
+    url: https://github.com/kontext-security/kontext-cli
+    description: Security and context CLI candidate.
+    caveats: Inspect features, permissions, and licence before use.
+    license: Check repository licence
+    source_ref: "005xz:602"
+  - title: "Hacksplaining: XXE OpenID lesson"
+    group: safeguards
+    status: linked
+    url: https://www.hacksplaining.com/lessons/xml-external-entities/open-id
+    description: Interactive lesson covering XXE vulnerabilities in OpenID flows; reference format for security training.
+    caveats: Educational reference only.
+    license: Website terms apply
+    source_ref: "005xz:603"
+  - title: AgentKeys
+    group: safeguards
+    status: unlinked
+    url: null
+    description: Secure service access for AI agents using proxy tokens.
+    caveats: Unlinked / name-only entry in source note; verify official repository and terms before evaluation.
+    license: Unverified (name-only)
+    source_ref: "005xz:604"
+  - title: Clawsec
+    group: safeguards
+    status: unlinked
+    url: null
+    description: Open-source security guardrails that intercept tool calls and block risky actions.
+    caveats: Unlinked / name-only entry in source note; verify official repository and terms before evaluation.
+    license: Unverified (name-only)
+    source_ref: "005xz:605"
+  - title: Keychains.dev
+    group: safeguards
+    status: unlinked
+    url: null
+    description: Credential delegation for AI agents with revocable permissions.
+    caveats: Unlinked / name-only entry in source note; verify official repository and terms before evaluation.
+    license: Unverified (name-only)
+    source_ref: "005xz:606"
+  - title: Oktsec
+    group: safeguards
+    status: unlinked
+    url: null
+    description: Runtime security layer for AI agents and MCP toolchains.
+    caveats: Unlinked / name-only entry in source note; verify official repository and terms before evaluation.
+    license: Unverified (name-only)
+    source_ref: "005xz:607"
+
+cross_references:
+  - title: Promptfoo
+    primary_section: Evals, code review & verification
+    group: ai-security
+    url: https://www.promptfoo.dev/docs/intro/
+    description: Open-source LLM eval and red-team framework for prompts, models, RAG pipelines, agents, and guardrails.
+    caveats: Note in source states Promptfoo is now part of OpenAI; review licence and data handling before CI use.
+    source_ref: "005xz:494"
+  - title: Sniffnet
+    primary_section: Backup / ops (infrastructure monitoring)
+    group: blue-team
+    url: https://github.com/GyulyVGC/sniffnet
+    description: Cross-platform desktop network monitor for adapter traffic, per-program bandwidth, live charts, PCAP import/export, and IPFIX flow data.
+    caveats: Requires capture permissions; capture only authorised traffic and protect packet data. Apache-2.0.
+    source_ref: "005xz:659"
+  - title: Sandbox SDK
+    primary_section: Infra & execution (sandboxes)
+    group: safeguards
+    url: https://github.com/opencoredev/sandbox-sdk
+    description: TypeScript interface for creating sandboxes, executing commands, and managing files across cloud providers and Docker, with MCP support.
+    caveats: In-memory provider is a test fake, not a security sandbox. Review isolation, permissions, secrets, and cleanup. MIT.
+    source_ref: "005xz:618"

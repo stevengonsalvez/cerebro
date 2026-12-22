@@ -115,6 +115,16 @@ def main() -> None:
                     help="force a real write to Weekly/ regardless of settings.dry_run "
                          "(honours $CEREBRO_VAULT — point it at a copy, never at the live vault)")
 
+    sc = sub.add_parser("security-catalogue",
+                        help="write the deterministic Security & Cyber catalogue note (no LLM)")
+    sc_mx = sc.add_mutually_exclusive_group()
+    sc_mx.add_argument("--dry-run", action="store_true",
+                       help="force a dry run: write to _scratch/Security/index.md")
+    sc_mx.add_argument("--write", action="store_true",
+                       help="force a real write to Security/index.md regardless of settings.dry_run")
+    sc.add_argument("--out", default=None,
+                    help="optional explicit output markdown path (e.g. docs/security-cyber.md)")
+
     ds = sub.add_parser("devs-spike",
                         help="F066 sanity gate: dry-run the vault-lane devs pipeline "
                              "and write an eyeballable top-20 (writes nothing to the vault)")
@@ -274,6 +284,18 @@ def main() -> None:
         result["dry_run"] = settings.dry_run
         result["notes_read"] = len(read.notes)
         result["notes_skipped"] = read.skipped
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "security-catalogue":
+        import pathlib as _pathlib
+
+        from .sink import security as security_sink
+
+        dry_override = True if args.dry_run else (False if args.write else None)
+        settings = load(dry_run_override=dry_override, allow_example=True)
+        out_path = _pathlib.Path(args.out) if args.out else None
+        result = security_sink.write(settings, out_path=out_path)
         print(json.dumps(result, indent=2))
         return
 
