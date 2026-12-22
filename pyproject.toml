@@ -8,7 +8,6 @@ dependencies = [
   "requests",
   "feedparser",
   "trafilatura",
-  "twscrape",
   "fastapi",
   "uvicorn",
 ]
@@ -16,7 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 # Test-only deps; jsonschema validates exporter output against the vendored
 # signal-export contract. The exporter itself is stdlib + requests (a runtime dep).
-dev = ["pytest", "jsonschema"]
+dev = ["pytest", "jsonschema", "httpx"]
 
 [build-system]
 requires = ["setuptools"]

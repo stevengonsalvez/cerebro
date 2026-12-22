@@ -12,14 +12,14 @@ yc_launches:              # "Launch HN" — YC company launches + batch tag (W25
 yc_rfs:                   # YC Request for Startups — ideas YC wants funded (changes rarely)
   enabled: true
   limit: 20
-reddit:
-  enabled: true
+reddit:                 # disabled: Reddit shut down public unauthenticated RSS (404/429 since 2026-10-12)
+  enabled: false        # and blocks unauthenticated .json (403); requires OAuth API credentials to re-enable
   subreddits: [ClaudeAI, ChatGPTCoding, LocalLLaMA, AI_Agents, vibecoding, cursor, tokentrillionaire]
   listing: new          # new | hot
   limit: 25
-reddit_users:           # roster devs' reddit submissions — `users` auto-filled from cracked_devs.yaml
-  enabled: true
-  limit: 10             # posts per dev; no score filter possible (RSS carries no score — see adapter note)
+reddit_users:           # disabled: 0 devs in cracked_devs.yaml have reddit handles + Reddit public RSS shutdown
+  enabled: false
+  limit: 10             # posts per dev; no score filter possible (RSS carries no score)
 github_trending:        # "GitHunt" — repos making the biggest moves (stars gained)
   enabled: true
   since: [daily, weekly] # str or list; daily catches today's movers, weekly the sustained ones
@@ -29,11 +29,11 @@ github_devs:            # roster devs' recent repo activity — `logins` auto-fi
   per_dev: 5             # max repos per dev per run
   window_days: 14        # only repos pushed within window
   min_stars: 0           # filter noise / scratch repos
-ossinsight:             # GitHub star-velocity (most stars GAINED in the window) via api.ossinsight.io
-  enabled: true
-  period: [past_week]    # past_24_hours | past_week | past_month (str or list)
+ossinsight:             # disabled: api.ossinsight.io permanently shut down 2026-12-04 (HTTP 410 Gone)
+  enabled: false        # github_trending + github_search cover GitHub repo discovery
+  period: [past_week]   # past_24_hours | past_week | past_month (str or list)
   languages: [All]
-  min_stars: 20          # min stars gained in the period
+  min_stars: 20         # min stars gained in the period
   max_items: 40
 github_search:          # Natural-language GitHub repo/person search, enriched into Signals/Entities
   enabled: true
@@ -71,23 +71,30 @@ swipe:                    # Swipe's public Markdown indexes, bounded to newest i
   enabled: true
   issues_limit: 8
   tools_limit: 12
-x:                      # free headless reads via twscrape (your Firefox cookies; no API key)
+x:                      # free headless reads via twitter-cli (browser cookie extraction or env fallback)
   enabled: true
-  account: stevengonsalvez   # label for the twscrape account (loads your saved x.com cookies)
+  account: stevengonsalvez
+  feed_enabled: true    # pull chronological following feed in one low-cost call
+  feed_type: following  # following | for-you
+  feed_max: 30          # conservative cap on home feed items per run
   search_terms: ["claude code", "agentic coding", "context engineering", "coding agent", "vibe coding"]
-  min_likes: 10         # drop zero-engagement noise from search results
-  accounts: []          # sourced from config/cracked_devs.yaml — add devs there, not here
-  per_query: 12
-  explode_min_links: 3  # tweets with >=N external links → one signal per embedded link (listicle explode)
-  beast: false              # firehose: pull every tweet in window, analyse all, walk threads
-  beast_window_hours: 24    # pull tweets newer than this
-  beast_max_per: 500        # safety ceiling per term/account (stop runaway pagination)
-  beast_thread_replies: 15  # replies pulled per thread (link-bearing prioritized)
-  beast_max_threads: 100    # ceiling on roots we thread-walk (request-budget guard)
-  beast_feed: true          # also pull your following-graph feed (only active when beast is on)
-  feed_account: stevengonsalvez   # your x handle (whose follow-graph to expand; defaults to `account`)
-  beast_feed_max_accounts: 150    # cap accounts expanded — one user_tweets call each (fan-out guard)
-  beast_feed_max_per: 100         # tweets per followed account (lower than beast_max_per to avoid a lock)
+  search_type: latest   # latest | top
+  min_likes: 10         # drop low-engagement noise from search results
+  accounts: []          # sourced from config/cracked_devs.yaml (add devs there, not here)
+  per_query: 12         # conservative cap per account/search term (hard-capped at 25)
+  explode_min_links: 3  # tweets with >=N external links become one signal per embedded link
+  request_delay_min_s: 2.5  # randomized jitter floor between CLI calls (anti-lock guard)
+  request_delay_max_s: 5.5  # randomized jitter ceiling between CLI calls
+  max_requests: 25      # hard cap on CLI read calls per run
+  timeout_s: 45         # per-command timeout
+  max_run_seconds: 180  # total wall-clock budget for X per run
+  beast: false          # expanded window + thread walking (still conservatively capped)
+  beast_window_hours: 24
+  beast_max_per: 30     # safety ceiling per term/account (hard-capped at 40)
+  beast_feed: true      # pull following feed via single feed call (no per-follow fan-out)
+  beast_feed_max: 50    # hard-capped at 80
+  beast_thread_replies: 15
+  beast_max_threads: 10 # ceiling on roots we thread-walk (hard-capped at 10)
 gmail:
   enabled: true
   label: newsletters

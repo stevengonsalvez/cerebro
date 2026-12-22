@@ -735,7 +735,7 @@ def _prune_cache(client, budget, *, log):
     if store is None or not hasattr(store, "prune"):
         return
     try:
-        pruned = store.prune()
+        pruned = store.prune(now=_now_utc())
     except Exception as exc:  # noqa: BLE001 — a cleanup must never lose a run's work
         log(f"WARNING: cache prune failed ({exc}) — the run's artifacts are untouched")
         return

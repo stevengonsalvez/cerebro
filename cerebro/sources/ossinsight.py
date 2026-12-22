@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import logging
+
 from ..models import Signal
 from .base import http_get, now_iso
 
-# Port of Horizon's ossinsight scraper: api.ossinsight.io ranks repos by STARS GAINED in a
-# window — true star-velocity, the clean complement to scraping github.com/trending. Same
-# source="github" so a repo appearing in both dedups to one signal.
+# Port of Horizon's ossinsight scraper: api.ossinsight.io ranked repos by STARS GAINED
+# in a window. Note: OSSInsight permanently shut down its public API on 2026-12-04
+# (HTTP 410 Gone, sunset header Fri, 04 Dec 2026 00:00:00 GMT). Kept behind a graceful
+# 410 early-exit so enabling it never wastes requests or breaks the run.
 API = "https://api.ossinsight.io/v1/trends/repos/"
+
+log = logging.getLogger(__name__)
 
 
 def fetch(cfg: dict, settings) -> list[Signal]:
@@ -20,8 +25,15 @@ def fetch(cfg: dict, settings) -> list[Signal]:
     for period in periods:
         for lang in langs:
             try:
-                rows = http_get(API, params={"period": period, "language": lang}) \
-                    .json().get("data", {}).get("rows", [])
+                resp = http_get(API, params={"period": period, "language": lang})
+                if resp.status_code == 410:
+                    log.warning(
+                        "ossinsight: API returned HTTP 410 Gone (shut down 2026-12-04); skipping"
+                    )
+                    return []
+                if resp.status_code != 200:
+                    continue
+                rows = resp.json().get("data", {}).get("rows", [])
             except Exception:  # noqa: BLE001
                 continue
             for row in rows:

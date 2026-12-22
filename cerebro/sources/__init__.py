@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from . import (
     crackscan, github_devs, github_search, github_trending, gmail, hackernews,
-    ossinsight, reddit, reddit_users, rss, seed_urls, showhn, swipe, x_twscrape,
+    ossinsight, reddit, reddit_users, rss, seed_urls, showhn, swipe, x_twitter_cli,
     yclaunches, ycrfs,
 )
 
-# name → fetch(cfg, settings) -> list[Signal]
+# name -> fetch(cfg, settings) -> list[Signal]
 SOURCES = {
     "hackernews": hackernews.fetch,
     "showhn": showhn.fetch,
@@ -22,6 +22,6 @@ SOURCES = {
     "seed_urls": seed_urls.fetch,
     "swipe": swipe.fetch,
     "gmail": gmail.fetch,
-    "x": x_twscrape.fetch,
+    "x": x_twitter_cli.fetch,
     "crackscan": crackscan.fetch,
 }
