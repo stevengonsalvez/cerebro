@@ -29,12 +29,12 @@ digest on Claude Sonnet. **No API keys** — it drives Claude Code on the machin
 | Show HN | Algolia `show_hn` — own `showcase` channel (maker launches/demos) |
 | Launch HN | Algolia `query="Launch HN"` — YC company launches + batch tag (W25/S25/P26) |
 | YC RFS | scrape of `ycombinator.com/rfs` — the ideas YC wants funded |
-| Reddit | per-subreddit RSS via `feedparser` (the `.json` API 403s unauth) |
+| Reddit | per-subreddit RSS via `feedparser` (disabled by default: Reddit shut down public unauthenticated RSS) |
 | GitHub Trending | scrape of `github.com/trending` (daily + weekly windows) |
-| OSSInsight | `api.ossinsight.io` REST — star-velocity (most stars gained in window) |
+| OSSInsight | `api.ossinsight.io` REST (disabled by default: API permanently shut down 2026-12-04, HTTP 410) |
 | RSS | `feedparser` over 10 curated feeds |
 | Gmail | `gws` CLI (Google Workspace, own OAuth) |
-| X / Twitter | `twscrape` — free, headless, **your saved Firefox cookies** (no API key) |
+| X / Twitter | `twitter-cli` (`twitter`): browser cookie extraction or env fallback (no API key) |
 | Extract | `trafilatura` (HTML → clean text) |
 | Dedup | `sha256` URL-hash + 63-bit simhash (stdlib) |
 | State | SQLite (stdlib) — `seen` (dedup) + `runs` (stats + tokens) |
@@ -81,7 +81,7 @@ digest on Claude Sonnet. **No API keys** — it drives Claude Code on the machin
 | **RSS** | 10 curated industry feeds: Simon Willison, Latent Space, Interconnects, Claude Code + Codex release feeds, GitHub blog + changelog, OpenAI news, Product Hunt | `feedparser`, `limit` entries each. |
 | **Seed URLs** | pinned one-off links Stevie explicitly wants Cerebro to ingest, starting with Simon Willison's `shot-scraper video` article | Use when a specific blog/repo/post matters even if its parent feed is already watched; dedup watermark keeps it from repeating forever. |
 | **Gmail** | newsletter mail matching `(label:newsletters OR from:<senders>) newer_than:1d` (TLDR, Ben's Bites, ByteByteGo, …) | Via `gws`; each newsletter is treated as a link-aggregator. Intermittent (0 when no new mail in the window). |
-| **X / Twitter** | tweets from your `search_terms` (filtered by `min_likes`) + all tweets from curator/follow accounts; **curator listicles auto-explode into one signal per embedded repo** | `twscrape` with your saved Firefox cookies — free, headless, no API key. Engagement (likes/RTs/replies/views) stored in note frontmatter. Skips gracefully if logged out. |
+| **X / Twitter** | following feed + tweets from curator/follow accounts + `search_terms` (filtered by `min_likes`); **curator listicles auto-explode into one signal per embedded repo** | `twitter-cli` with browser cookie extraction or `TWITTER_AUTH_TOKEN`/`X_AUTH_TOKEN` env fallback. Throttled with jitter and conservative caps; skips gracefully if logged out. |
 
 ## Watermark
 
@@ -278,7 +278,7 @@ launchctl load ~/Library/LaunchAgents/com.cerebro.daily.plist
 ```
 
 Source prerequisites (all self-auth, no keys stored by CEREBRO): **Claude Code** logged in ·
-**X** logged into x.com in Firefox (twscrape reads the cookie) · **Gmail** `gws auth login --readonly -s gmail`.
+**X** logged into x.com in your browser (`twitter-cli` extracts cookies, or set `TWITTER_AUTH_TOKEN` + `TWITTER_CT0`) · **Gmail** `gws auth login --readonly -s gmail`.
 
 ## Output
 
