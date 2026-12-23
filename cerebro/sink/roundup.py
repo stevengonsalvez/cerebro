@@ -21,6 +21,7 @@ CATEGORY_LABELS = {
     "vibe-coding": "Vibe-coding & agent infra",
     "agentic-saas": "Agentic SaaS",
     "cli-tui": "CLI/TUI",
+    "security-cyber": "Security & Cyber",
 }
 
 #: Month names as literals, never `%b` — `strftime` is locale-dependent and a

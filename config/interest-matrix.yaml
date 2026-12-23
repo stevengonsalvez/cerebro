@@ -18,3 +18,10 @@ categories:
     desc: >
       Agentic tool-pairing & AI SaaS — mission-control dashboards, enterprise Claude
       management, multimodal extensions (video / voice / browser automation).
+  - key: security-cyber
+    tags: [security, cyber, threat-intel, blue-team, red-team, ai-security, reverse-engineering, safeguards]
+    desc: >
+      Security & Cyber: threat intelligence, CVEs, supply-chain incidents, ransomware
+      tracking, IOCs, blue team detection engineering and deception, authorised red
+      team and AI pentesting, reverse engineering, agent guardrails, secrets scanning,
+      and workload identity safeguards.

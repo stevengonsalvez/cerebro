@@ -67,6 +67,78 @@ seed_urls:                # one-off pinned links Stevie explicitly wants Cerebro
       url: https://simonwillison.net/2026/Jun/30/shot-scraper-video/?utm_source=substack&utm_medium=email
       tags: [agent-evidence, demo-video, shot-scraper, browser-automation]
       note: "Simon Willison source: use shot-scraper video so agents can record browser demo proof-of-work for UI changes, bug repros, and PR evidence."
+    - title: "Huntress: Rapid Response Rewind 2026"
+      url: https://www.huntress.com/blog/2026-rapid-response-rewind
+      tags: [security, threat-intel, incident-response]
+      note: "One-off vendor incident-response retrospective covering observed 2026 incidents and lessons. Retain source attribution and distinguish vendor claims from independently verified facts."
+security_feeds:           # live-verified security & threat-intel feeds (probed 2026-12-22)
+  enabled: true
+  per_feed_limit: 8       # conservative cap per feed so security complements, not drowns, daily mix
+  request_delay_s: 1.5    # polite spacing between HTTP requests
+  feeds:
+    - name: pwn_watch_patch
+      kind: json_feed
+      enabled: true
+      url: https://pwn.watch/feed.json
+      limit: 8
+      tags: [threat-intel, vulnerability-management, incident-tracking]
+      skip_extract: true
+      caveat: "Reported advisories and patch status; not a complete live view of global attacks."
+    - name: pwn_watch_breach
+      kind: json_feed
+      enabled: true
+      url: https://pwn.watch/c/breach/feed.json
+      limit: 6
+      tags: [threat-intel, breach, incident-tracking]
+      skip_extract: true
+      caveat: "Reported breaches and attacks; check linked primary sources."
+    - name: pwn_watch_supply_chain
+      kind: json_feed
+      enabled: true
+      url: https://pwn.watch/c/supply-chain/feed.json
+      limit: 6
+      tags: [threat-intel, supply-chain, incident-tracking]
+      skip_extract: true
+      caveat: "Supply-chain advisories and malicious package reports; verify affected versions."
+    - name: ransomware_live_rss
+      kind: rss
+      enabled: true
+      url: https://www.ransomware.live/rss.xml
+      limit: 6
+      tags: [threat-intel, ransomware]
+      skip_extract: true  # robots.txt Crawl-delay: 5 and Content-Signal: ai-train=no
+      caveat: "Unverified ransomware leak-site victim claims, not confirmed incidents or attack start dates. api.ransomware.live/v2/recentvictims returned HTTP 404 on 2026-12-22."
+    - name: sans_isc_rss
+      kind: rss
+      enabled: true
+      url: https://isc.sans.edu/rssfeed.xml
+      limit: 6
+      tags: [threat-intel, blue-team, network-monitoring]
+      skip_extract: true
+      caveat: "Reported observations from contributing sensors, not complete attack coverage."
+    - name: bleepingcomputer_rss
+      kind: rss
+      enabled: true
+      url: https://www.bleepingcomputer.com/feed/
+      limit: 8
+      tags: [threat-intel, security-news]
+      skip_extract: true  # robots.txt Crawl-delay: 1 and Disallow ClaudeBot; RSS only, no article scraping
+      caveat: "Official RSS feed only; do not crawl article pages."
+    - name: threatfox_api
+      kind: threatfox_api
+      enabled: false      # opt-in: legacy exports HTTP 410 Gone and API returns HTTP 401 without Auth-Key since 2026-10-21
+      url: https://threatfox-api.abuse.ch/api/v1/
+      auth_key_env: THREATFOX_AUTH_KEY
+      days: 1
+      limit: 10
+      tags: [threat-intel, ioc, malware]
+      skip_extract: true
+      caveat: "An indicator of compromise is not proof of compromise; assess age, confidence, and terms before automating."
+    # Skipped (verified 2026-12-22, catalogued in Security & Cyber reference instead):
+    # - Track the Hacks (trackthehacks.com): HTML-only, no RSS/JSON/API feed, robots.txt/sitemap.xml 404.
+    # - Cloudflare Radar layer-7 security: page HTTP 403, API requires Cloudflare API token with Radar Read.
+    # - Shadowserver Dashboard: HTML dashboard only, no public RSS/JSON feed link discovered.
+    # - KC7 Cyber (kc7cyber.com): interactive training platform, not a continuous news feed.
 swipe:                    # Swipe's public Markdown indexes, bounded to newest issues and tools
   enabled: true
   issues_limit: 8
