@@ -42,7 +42,7 @@ class ArtifactRequest(BaseModel):
 
 
 def create_app(settings: Any | None = None) -> FastAPI:
-    app = FastAPI(title="Cerebro UI", version="0.1.0")
+    app = FastAPI(title="Cerebro UI", version="0.2.0")
     app.state.cerebro_settings = settings
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
